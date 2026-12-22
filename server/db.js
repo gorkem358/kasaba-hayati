@@ -5,8 +5,7 @@ import { createRequire } from 'node:module';
 import pg from 'pg';
 
 const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'data');
-const LEGACY_JSON = path.join(DIR, 'db.json');
-const SQLITE_FILE = path.join(DIR, 'kasaba.sqlite');
+const SQLITE_FILE = process.env.SQLITE_FILE || path.join(DIR, 'kasaba.sqlite');
 const require = createRequire(import.meta.url);
 
 // Canlıda DATABASE_URL (PostgreSQL) varsa onu, yoksa yerelde SQLite dosyasını (server/data/kasaba.sqlite) kullanır.
@@ -101,19 +100,7 @@ export function createStore({ log = console.log } = {}) {
     }
   };
 
-  // İlk açılışta eski db.json varsa otomatik SQLite'a aktar
-  const hasAny = sql.prepare('SELECT COUNT(*) AS c FROM users').get().c + sql.prepare('SELECT COUNT(*) AS c FROM profiles').get().c;
-  if (!hasAny && fs.existsSync(LEGACY_JSON)) {
-    try {
-      const legacy = JSON.parse(fs.readFileSync(LEGACY_JSON, 'utf8'));
-      saveSync(legacy);
-      log('[db] Eski db.json verileri server/data/kasaba.sqlite dosyasına aktarıldı');
-    } catch (e) {
-      log('[db] Eski db.json aktarım hatası:', e.message);
-    }
-  } else {
-    log('[db] SQLite hazır: server/data/kasaba.sqlite');
-  }
+  log('[db] SQLite hazır: server/data/kasaba.sqlite');
 
   return {
     async load() {

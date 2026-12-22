@@ -13,6 +13,10 @@ const TYPES = {
   '.glb': 'model/gltf-binary',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
   '.wasm': 'application/wasm',
   '.json': 'application/json',
 };

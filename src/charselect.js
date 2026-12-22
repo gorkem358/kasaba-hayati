@@ -28,8 +28,11 @@ class Preview {
     this.camera.position.set(0, 1.25, 4.6);
     this.camera.lookAt(0, 0.95, 0);
     this.human = null;
-    this.spin = 0.6;
+    this.rot = 0;
+    this.dragging = false;
+    this.idle = 0;
     this.clock = new THREE.Clock();
+    this.bindDrag();
     this.running = true;
     this.resize();
     this.loop();
@@ -48,21 +51,50 @@ class Preview {
       this.human.userData.human.applyLook(look);
       return;
     }
-    const rot = this.human?.rotation.y ?? this.spin;
     // Model kaynakları oyunla paylaşıldığı için dispose edilmez
     if (this.human) this.scene.remove(this.human);
     this.human = makeHuman(kind, { look, hat: false });
     this.human.userData.kind = kind;
-    this.human.rotation.y = rot;
+    this.human.rotation.y = this.rot;
     this.scene.add(this.human);
+  }
+
+  bindDrag() {
+    const c = this.canvas;
+    let lastX = 0;
+    c.addEventListener('pointerdown', (e) => {
+      this.dragging = true;
+      lastX = e.clientX;
+      c.setPointerCapture(e.pointerId);
+      c.classList.add('dragging');
+    });
+    c.addEventListener('pointermove', (e) => {
+      if (!this.dragging) return;
+      this.rot += (e.clientX - lastX) * 0.012;
+      lastX = e.clientX;
+    });
+    const end = () => {
+      this.dragging = false;
+      this.idle = 0;
+      c.classList.remove('dragging');
+    };
+    c.addEventListener('pointerup', end);
+    c.addEventListener('pointercancel', end);
   }
 
   loop = () => {
     if (!this.running) return;
     requestAnimationFrame(this.loop);
     const dt = Math.min(this.clock.getDelta(), 0.05);
+    if (!this.dragging) {
+      this.idle += dt;
+      if (this.idle > 1.5) {
+        this.rot = Math.atan2(Math.sin(this.rot), Math.cos(this.rot));
+        this.rot *= Math.exp(-dt * 3);
+      }
+    }
     if (this.human) {
-      this.human.rotation.y += dt * 0.5;
+      this.human.rotation.y = this.rot;
       updateHuman(this.human, dt, { speed: 0 });
     }
     this.renderer.render(this.scene, this.camera);
