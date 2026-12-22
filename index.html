@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kasaba Hayatı</title>
+    <link rel="icon" href="/kd.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <div id="hud" class="hidden">
+      <div id="stats" class="panel">
+        <div class="money"><span class="coin"></span><span id="money">0</span></div>
+        <div class="time"><span id="day-label">1. Gün</span> · <span id="clock">07:00</span></div>
+        <div id="location" class="location">Kasaba</div>
+        <div id="need-hunger" class="need"><span>Tokluk</span><div class="bar"><i></i></div></div>
+        <div id="need-energy" class="need"><span>Enerji</span><div class="bar"><i></i></div></div>
+        <div id="net-status"></div>
+      </div>
+
+      <div id="quests" class="panel">
+        <h3>Günlük Görevler</h3>
+        <ul id="quest-list"></ul>
+        <div id="quest-bonus"></div>
+      </div>
+
+      <div id="fps" class="hidden">FPS : --</div>
+      <div id="minimap-wrap"><canvas id="minimap" width="210" height="210"></canvas></div>
+      <div id="right-stack">
+        <div id="objective-hud" class="panel hidden"></div>
+        <div id="bus-hud" class="panel hidden"></div>
+        <div id="basket-hud" class="panel hidden"></div>
+      </div>
+
+      <div id="delivery-hud" class="panel hidden"></div>
+      <div id="speedo" class="panel hidden"></div>
+      <div id="chat">
+        <div id="chat-log"></div>
+        <input id="chat-input" maxlength="140" placeholder="Mesaj yaz, Enter ile gönder..." autocomplete="off" />
+      </div>
+      <div id="prompt" class="hidden"></div>
+
+      <div id="fishing-ui" class="panel hidden">
+        <div id="fishing-status"></div>
+        <div id="fishing-bar" class="hidden"><div id="fishing-zone"></div><div id="fishing-marker"></div></div>
+        <div id="fishing-hint"></div>
+      </div>
+
+      <div id="decor-ui" class="panel hidden">
+        <div class="decor-head">
+          <strong>Dekorasyon Modu</strong>
+          <span>Sol tık: yerleştir / taşı · Sağ tık: vazgeç · R: döndür · X: depoya kaldır · B / Esc: çık</span>
+        </div>
+        <div id="decor-items"></div>
+      </div>
+
+      <div id="hotkeys"><kbd>K</kbd> Oynanış kılavuzu · <kbd>E</kbd> Etkileşim · <kbd>I</kbd> Envanter · <kbd>M</kbd> Harita · <kbd>Esc</kbd> Menü</div>
+      <div id="toasts"></div>
+    </div>
+
+    <div id="modal" class="hidden">
+      <div class="modal-box">
+        <button id="modal-close" aria-label="Kapat">×</button>
+        <h2 id="modal-title"></h2>
+        <div id="modal-body"></div>
+      </div>
+    </div>
+
+    <div id="fade"></div>
+    <div id="love" class="hidden"></div>
+
+    <div id="start-screen">
+      <div class="auth-shell">
+        <aside class="auth-hero" aria-hidden="true">
+          <div class="brand"><img src="/kd.svg" alt="" /><span>Kasaba Hayatı</span></div>
+          <h2>Kendi kasabanda<br />yeni bir hayat kur.</h2>
+          <ul class="hero-points">
+            <li><b>Çalış, kazan</b><span>Balık tut, kereste kes, paket taşı.</span></li>
+            <li><b>Mülk edin</b><span>Ev al, döşe, kiraya ver ya da sat.</span></li>
+            <li><b>Şehirde yaşa</b><span>Araba sür, otobüse bin, borsada oyna.</span></li>
+            <li><b>Birlikte oyna</b><span>Diğer oyuncularla aynı kasabadasın.</span></li>
+          </ul>
+        </aside>
+
+        <main class="auth-card">
+          <div class="brand brand-mobile"><img src="/kd.svg" alt="" /><span>Kasaba Hayatı</span></div>
+          <div class="auth-tabs" role="tablist" aria-label="Hesap">
+            <button type="button" class="auth-tab active" role="tab" data-auth="login" aria-selected="true">Giriş Yap</button>
+            <button type="button" class="auth-tab" role="tab" data-auth="register" aria-selected="false">Kayıt Ol</button>
+          </div>
+
+          <h1 id="auth-title" class="auth-title">Tekrar hoş geldin</h1>
+          <p id="auth-sub" class="auth-sub">Hesabına giriş yap ve kaldığın yerden devam et.</p>
+
+          <form id="auth-form" class="auth-form" novalidate>
+            <div class="field">
+              <label for="name-input">Kullanıcı adı</label>
+              <input id="name-input" maxlength="20" placeholder="ornek_kullanici" autocomplete="username" autocapitalize="none" spellcheck="false" />
+              <small id="name-status" class="field-hint">Küçük harf, rakam ve alt çizgi (snake_case).</small>
+            </div>
+
+            <div class="field reg-only hidden">
+              <label for="display-input">Oyun içi isim</label>
+              <input id="display-input" maxlength="20" placeholder="Görkem" autocomplete="nickname" spellcheck="false" />
+              <small class="field-hint">Diğer oyuncular bu ismi görür. Yılda bir kez değiştirilebilir.</small>
+            </div>
+
+            <div class="field">
+              <label for="pass-input">Şifre</label>
+              <div class="pass-wrap">
+                <input id="pass-input" type="password" maxlength="64" placeholder="••••••" autocomplete="current-password" />
+                <button type="button" class="pass-toggle" data-toggle="pass-input" aria-label="Şifreyi göster">Göster</button>
+              </div>
+            </div>
+
+            <div class="field reg-only hidden">
+              <label for="pass2-input">Şifre (tekrar)</label>
+              <div class="pass-wrap">
+                <input id="pass2-input" type="password" maxlength="64" placeholder="••••••" autocomplete="new-password" />
+                <button type="button" class="pass-toggle" data-toggle="pass2-input" aria-label="Şifreyi göster">Göster</button>
+              </div>
+            </div>
+
+            <p id="start-error" class="form-error hidden" role="alert"></p>
+            <button id="btn-play" type="submit" class="btn primary btn-block">Giriş Yap</button>
+            <p id="loading-text" class="form-loading hidden" aria-live="polite"></p>
+          </form>
+
+          <p id="auth-switch" class="auth-switch"></p>
+        </main>
+      </div>
+    </div>
+
+    <div id="char-screen" class="hidden">
+      <div class="char-card">
+        <header class="char-head">
+          <h1>Karakterini oluştur</h1>
+          <p>Bu seçim kalıcıdır; oyuna girdikten sonra değiştirilemez.</p>
+        </header>
+        <div class="char-body">
+          <div class="char-preview"><canvas id="char-canvas"></canvas></div>
+          <div class="char-options">
+            <h3>Model</h3>
+            <div id="char-models" class="char-models"></div>
+            <h3>Ten rengi</h3>
+            <div id="skin-swatches" class="swatches"></div>
+            <h3>Saç rengi</h3>
+            <div id="hair-swatches" class="swatches"></div>
+            <label class="confirm-check"><input type="checkbox" id="char-confirm" /> Seçimimin kalıcı olduğunu ve değiştirilemeyeceğini anlıyorum.</label>
+            <p id="char-error" class="form-error hidden" role="alert"></p>
+            <button id="btn-char" type="button" class="btn primary btn-block" disabled>Karakteri onayla ve başla</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
